@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Gamification — Minimal Pro+</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fa; --card:#ffffff; --line:#e6e8eb; --text:#111827; --muted:#64748b;
+  --accent:#1d4ed8; --accent-2:#0ea5e9; --accent-3:#f59e0b; --success:#16a34a;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{ margin:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
+.container-max{max-width:1180px;margin:0 auto;padding:20px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px;}
+.header-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;color:var(--text)}
+.points{font-size:clamp(2rem,5vw,2.8rem);font-weight:700}
+.progress{height:12px;border-radius:999px;background:#eef2f7}
+.progress .progress-bar{background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+.small-muted{color:var(--muted);font-size:.9rem}
+.hair{border-top:1px solid var(--line); margin:16px 0}
+.seg{height:8px;border-radius:999px;overflow:hidden;background:#eef2f7;display:flex}
+.seg>span{display:block;height:100%}
+.seg .lead{background:#93c5fd}
+.seg .lag {background:#60a5fa}
+.seg .bq  {background:#fcd34d}
+.kpi-card{border:1px solid var(--line); border-radius:10px; padding:12px; height:100%; background:#fff}
+.kpi-card .badge{font-weight:700;background:#eef2ff;color:var(--accent)}
+.list-group-item{border-color:var(--line)}
+.section-title{font-weight:700}
+@media (min-width: 992px){ .grid{display:grid;grid-template-columns:1fr 320px;gap:18px} }
+@media (max-width: 991.98px){ .grid{display:block} .sidebar{position:relative;margin-top:16px} }
+.sidebar{position:sticky; top:20px}
+.sidebar .card{padding:14px}
+.goal-ring{display:flex; align-items:center; gap:12px; margin-bottom:10px}
+.goal-ring svg{display:block}
+.milestone-stepper{ list-style:none; padding:0; margin:8px 0 0 0; border-left:2px solid #e6e8eb; margin-left:12px; }
+.milestone-stepper li{ position:relative; padding-left:14px; margin:0 0 14px 0; }
+.milestone-stepper .dot{ position:absolute; left:-7px; top:4px; width:12px; height:12px; border-radius:50%; background:#e5e7eb; border:2px solid #fff; box-shadow:0 0 0 2px #e6e8eb; }
+.milestone-stepper li.done .dot{ background:var(--success); box-shadow:0 0 0 2px #d1fae5; }
+.milestone-stepper li.active .dot{ background:var(--accent); box-shadow:0 0 0 2px #bfdbfe; }
+.milestone-stepper .meta .row1{ display:flex; justify-content:space-between; font-size:.95rem; }
+.milestone-stepper .meta .row2{ color:var(--muted); font-size:.85rem; margin-top:2px; }
+#ring{ transition: stroke-dashoffset 600ms ease; }
+footer{color:var(--muted);font-size:.85rem;margin-top:18px}
+.navbar{--bs-navbar-padding-y:.35rem;}
+.navbar .badge{border:1px solid var(--line);}
+
+/* Skeleton loader */
+.skel{position:relative; background:#eef2f7; overflow:hidden; border-radius:6px;}
+.skel::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%); transform:translateX(-100%); animation:shimmer 1.4s infinite; }
+@keyframes shimmer{100%{transform:translateX(100%)}}
+
+/* Dark mode */
+.dark body{background:#0b1220; color:#e5e7eb;}
+.dark .card{background:#0f172a; border-color:#1f2937;}
+.dark .small-muted{color:#94a3b8;}
+.dark .chip{background:#0b1220; border-color:#1f2937; color:#e5e7eb;}
+.dark .list-group-item{background:#0f172a; color:#e5e7eb; border-color:#1f2937;}
+.dark .progress{background:#111827;}
+.dark .navbar{background:#0f172a !important; border-bottom:1px solid #1f2937;}
+@media (max-width: 576px){ .card{padding:12px !important;} }
+
+/* Responsive typography scaling */
+@media (max-width: 768px) {
+  body { font-size: 0.9rem; }
+  .points { font-size: 1.8rem; }
+  .fs-4 { font-size: 1.15rem !important; }
+  .fs-6 { font-size: 0.85rem !important; }
+  .small-muted, .section-title, .badge { font-size: 0.8rem; }
+  .navbar .fw-bold { font-size: 1rem; }
+  .chip { font-size: 0.75rem; padding: 4px 8px; }
+}
+@media (max-width: 480px) {
+  body { font-size: 0.85rem; }
+  .points { font-size: 1.5rem; }
+  .fs-4 { font-size: 1rem !important; }
+  .fs-6 { font-size: 0.8rem !important; }
+  .small-muted, .section-title, .badge { font-size: 0.75rem; }
+  .navbar .fw-bold { font-size: 0.9rem; }
+  .chip { font-size: 0.7rem; padding: 3px 6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-light bg-white border-bottom sticky-top" style="--bs-border-color:#e6e8eb;">
+  <div class="container-max d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <span class="fw-bold" style="color:var(--accent);">Sales Gamification</span>
+      <span class="badge text-bg-light">v1</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="mode" class="btn btn-sm btn-outline-secondary">Dark</button>
+      <span class="small text-muted d-none d-sm-inline">Logged in:</span>
+      <span class="badge rounded-pill text-bg-primary">{{ employee_code }}</span>
+      <a href="/logout" class="btn btn-sm btn-outline-secondary">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-max">
+
+  <!-- Stat strip -->
+  <div class="row g-3 mb-2">
+    <div class="col-6 col-lg-3">
+      <div class="card p-3">
+        <div class="small text-muted">Points Earned</div>
+        <div class="fs-4 fw-bold" id="kpi_points"><span class="skel" style="display:inline-block;width:90px;height:28px;"></span></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card p-3">
+        <div class="small text-muted">Target</div>
+        <div class="fs-4 fw-bold" id="kpi_target"><span class="skel" style="display:inline-block;width:90px;height:28px;"></span></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card p-3">
+        <div class="small text-muted">Progress</div>
+        <div class="fs-4 fw-bold" id="kpi_progress"><span class="skel" style="display:inline-block;width:70px;height:24px;"></span></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card p-3">
+        <div class="small text-muted">Updated</div>
+        <div class="fs-6" id="kpi_updated"><span class="skel" style="display:inline-block;width:140px;height:20px;"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Original header chips -->
+  <div class="header-row">
+    <span class="chip">Sales Gamification</span>
+    <span class="chip">Target: <strong id="target-points">2,000</strong> pts</span>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: main -->
+    <div class="card p-3 p-md-4">
+      <div class="text-center">
+        <div class="points" id="points-earned"><span class="skel" style="display:inline-block;width:120px;height:36px;"></span></div>
+        <div class="small-muted">Points Earned</div>
+      </div>
+
+      <div class="mt-2">
+        <div class="d-flex justify-content-between">
+          <small class="small-muted">Overall Progress</small>
+          <small id="progress-label"><span class="skel" style="display:inline-block;width:48px;height:16px;"></span></small>
+        </div>
+        <div class="progress"><div id="progress-bar" class="progress-bar" style="width:0%"></div></div>
+        <div class="mt-2"><span id="delta-pill" class="chip" style="background:#f8fafc">…</span></div>
+      </div>
+
+      <div class="hair"></div>
+
+      <!-- Category breakdown -->
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="section-title">Breakdown</div>
+        <small class="small-muted"><span id="lead-total">–</span> / <span id="lag-total">–</span> / <span id="bq-total">–</span></small>
+      </div>
+      <div class="seg">
+        <span class="lead" id="seg-lead" style="width:0%"></span>
+        <span class="lag" id="seg-lag" style="width:0%"></span>
+        <span class="bq" id="seg-bq" style="width:0%"></span>
+      </div>
+
+      <div class="hair"></div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-pills mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#lead" role="tab">Leading KPIs</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#lag" role="tab">Lagging KPIs</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#bq" role="tab">Business Quality</button></li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Leading -->
+        <div class="tab-pane fade show active" id="lead" role="tabpanel">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>Timely CRM Updates<br><small class="small-muted">Daily logging & hygiene</small></div>
+                  <span class="badge rounded-pill">+240</span>
+                </div>
+                <ul class="list-group list-group-flush mt-2">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Contacted Leads ≥ 20/day <span class="badge text-dark bg-light">+120</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Follow-ups Closed <span class="badge text-dark bg-light">+80</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">No Pending Tasks (D-1) <span class="badge text-dark bg-light">+40</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>Prospecting & Pipeline Growth<br><small class="small-muted">New opps & meetings</small></div>
+                  <span class="badge rounded-pill">+400</span>
+                </div>
+                <ul class="list-group list-group-flush mt-2">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">New Qualified Leads <span class="badge text-dark bg-light">+180</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">First Meetings Scheduled <span class="badge text-dark bg-light">+140</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Referrals Captured <span class="badge text-dark bg-light">+80</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lagging -->
+        <div class="tab-pane fade" id="lag" role="tabpanel">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>Sales Conversions<br><small class="small-muted">Issued policies & premium</small></div>
+                  <span class="badge rounded-pill">+380</span>
+                </div>
+                <ul class="list-group list-group-flush mt-2">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Policies Issued <span class="badge text-dark bg-light">+220</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Premium Collected <span class="badge text-dark bg-light">+120</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Cross-sell / Upsell <span class="badge text-dark bg-light">+40</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>Operational Efficiency<br><small class="small-muted">Faster closures, less backlog</small></div>
+                  <span class="badge rounded-pill">+160</span>
+                </div>
+                <ul class="list-group list-group-flush mt-2">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">TAT ≤ target <span class="badge text-dark bg-light">+90</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Pending cases cleared <span class="badge text-dark bg-light">+70</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Quality -->
+        <div class="tab-pane fade" id="bq" role="tabpanel">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>Persistency & Renewal<br><small class="small-muted">Retention & renewals</small></div>
+                  <span class="badge rounded-pill">+180</span>
+                </div>
+                <ul class="list-group list-group-flush mt-2">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">13th Month Persistency <span class="badge text-dark bg-light">+90</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">25th Month Persistency <span class="badge text-dark bg-light">+60</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Renewal Premium Collected <span class="badge text-dark bg-light">+30</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>Risk & Compliance<br><small class="small-muted">Clean docs & zero misselling</small></div>
+                  <span class="badge rounded-pill">+120</span>
+                </div>
+                <ul class="list-group list-group-flush mt-2">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Zero AML/Compliance Flags <span class="badge text-dark bg-light">+60</span></li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">Documentation Accuracy <span class="badge text-dark bg-light">+60</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="row g-3 mt-1">
+        <div class="col-lg-6">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>Category Share</strong><small class="small-muted">Donut</small>
+            </div>
+            <canvas id="donut" height="210"></canvas>
+
+            <!-- Sparkline trend -->
+            <div class="card p-3 h-100 mt-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong>Points Trend</strong><small class="small-muted">Last 7 days</small>
+              </div>
+              <canvas id="spark" height="70"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>Recent Activity</strong><small class="small-muted">Sample</small>
+            </div>
+            <ul class="list-group">
+              <li class="list-group-item d-flex justify-content-between align-items-center">Follow-ups Closed — Leading <span class="badge text-dark bg-light">+48</span></li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">Policy Issued — Lagging <span class="badge text-dark bg-light">+60</span></li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">13th Month Persistency Target Met — BQ <span class="badge text-dark bg-light">+45</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer>Frontend displays values only. Backend provides: points_earned, target_points, progress_pct, category totals, and updated_at.</footer>
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Target Progress</strong>
+          <small class="small-muted"><span id="to-go">…</span> pts to Platinum</small>
+        </div>
+
+        <!-- Goal Ring -->
+        <div class="goal-ring">
+          <svg width="84" height="84" viewBox="0 0 84 84" aria-label="goal ring">
+            <circle cx="42" cy="42" r="36" fill="none" stroke="#e6e8eb" stroke-width="8"/>
+            <circle id="ring" cx="42" cy="42" r="36" fill="none" stroke="var(--accent)" stroke-width="8"
+                    stroke-linecap="round" transform="rotate(-90 42 42)" stroke-dasharray="0 999"/>
+            <text x="42" y="47" text-anchor="middle" font-size="18" font-weight="700" fill="var(--text)" id="ringPct">–%</text>
+          </svg>
+          <div class="small-muted">
+            <div><strong id="current-tier">Gold</strong> tier</div>
+            <div><span id="points-earned-mini">–</span> / <span id="target-mini">–</span> pts</div>
+          </div>
+        </div>
+
+        <!-- Milestone Stepper -->
+        <ol class="milestone-stepper">
+          <li class="done">
+            <span class="dot"></span>
+            <div class="meta">
+              <div class="row1"><strong>Bronze</strong><span>500 pts</span></div>
+              <div class="row2">Achieved</div>
+            </div>
+          </li>
+          <li class="done">
+            <span class="dot"></span>
+            <div class="meta">
+              <div class="row1"><strong>Silver</strong><span>1,000 pts</span></div>
+              <div class="row2">Achieved</div>
+            </div>
+          </li>
+          <li class="active">
+            <span class="dot"></span>
+            <div class="meta">
+              <div class="row1"><strong>Gold</strong><span>1,500 pts</span></div>
+              <div class="row2"><strong id="to-gold-complete">…</strong> to complete</div>
+            </div>
+          </li>
+          <li>
+            <span class="dot"></span>
+            <div class="meta">
+              <div class="row1"><strong>Platinum</strong><span>2,000 pts</span></div>
+              <div class="row2"><strong id="to-platinum">…</strong> remaining</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Dark mode toggle
+document.getElementById('mode')?.addEventListener('click', ()=>{
+  document.documentElement.classList.toggle('dark');
+});
+
+async function loadDashboard() {
+  try{
+    const res = await fetch("/api/summary");
+    if (!res.ok) throw new Error("API error");
+    const sample = await res.json();
+
+    // Stat strip
+    document.getElementById('kpi_points').textContent = sample.points_earned.toLocaleString();
+    document.getElementById('kpi_target').textContent = sample.target_points.toLocaleString();
+    document.getElementById('kpi_progress').textContent = sample.progress_pct + '%';
+    document.getElementById('kpi_updated').textContent = sample.updated_at ? new Date(sample.updated_at).toLocaleString() : '—';
+
+    // Main numbers
+    const earned = sample.points_earned, target = sample.target_points, pct = sample.progress_pct;
+
+    const pe = document.getElementById('points-earned');
+    if (pe) pe.textContent = earned.toLocaleString();
+    document.getElementById('target-points').textContent = target.toLocaleString();
+    document.getElementById('progress-label').textContent = pct + '%';
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('lead-total').textContent = sample.leading_total;
+    document.getElementById('lag-total').textContent = sample.lagging_total;
+    document.getElementById('bq-total').textContent = sample.bq_total;
+    document.getElementById('delta-pill').textContent = (target - earned) + ' pts to Platinum';
+
+    // Right panel numbers
+    document.getElementById('to-go').textContent = (target - earned);
+    document.getElementById('points-earned-mini').textContent = earned.toLocaleString();
+    document.getElementById('target-mini').textContent = target.toLocaleString();
+    document.getElementById('to-platinum').textContent = (target - earned) + ' pts';
+    document.getElementById('to-gold-complete').textContent = (1500 - earned) > 0 ? (1500 - earned) + ' pts' : 'Completed';
+
+    // Goal Ring
+    const r = 36, circumference = 2 * Math.PI * r;
+    const ring = document.getElementById('ring');
+    ring.setAttribute('stroke-dasharray', `${circumference} ${circumference}`);
+    ring.setAttribute('stroke-dashoffset', circumference * (1 - pct/100));
+    document.getElementById('ringPct').textContent = pct + '%';
+
+    // Segments
+    const sum = Math.max(1, sample.leading_total + sample.lagging_total + sample.bq_total);
+    document.getElementById('seg-lead').style.width = (sample.leading_total / sum * 100).toFixed(1) + '%';
+    document.getElementById('seg-lag').style.width  = (sample.lagging_total / sum * 100).toFixed(1) + '%';
+    document.getElementById('seg-bq').style.width   = (sample.bq_total / sum * 100).toFixed(1) + '%';
+
+    // Donut chart
+    new Chart(document.getElementById('donut'), {
+      type:'doughnut',
+      data:{ labels:['Leading','Lagging','Business Quality'],
+             datasets:[{ data:[sample.leading_total,sample.lagging_total,sample.bq_total],
+                         backgroundColor:['#93c5fd','#60a5fa','#fcd34d'],
+                         borderColor:'#ffffff', borderWidth:2 }]},
+      options:{ cutout:'62%', plugins:{ legend:{ labels:{ color:'#374151' } } } }
+    });
+
+    // Sparkline (placeholder trend)
+    const trend = [ Math.max(0, earned-120), Math.max(0, earned-90), Math.max(0, earned-60),
+                    Math.max(0, earned-45),  Math.max(0, earned-30), Math.max(0, earned-10), earned ];
+    const sparkEl = document.getElementById('spark');
+    if (sparkEl){
+      new Chart(sparkEl, {
+        type: 'line',
+        data: { labels: Array(trend.length).fill(''),
+          datasets: [{ data: trend, borderWidth: 2, pointRadius: 0, tension: 0.35 }] },
+        options: { responsive: true, plugins: { legend: { display: false } },
+          scales: { x: { display:false }, y: { display:false } } }
+      });
+    }
+
+  }catch(err){
+    console.error(err);
+  }
+}
+
+// Load
+loadDashboard();
+</script>
+</body>
+</html>
